@@ -1,0 +1,119 @@
+name: Validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate extension structure
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, re, sys, tomllib
+
+          root = pathlib.Path(".")
+          errors = []
+
+          def err(msg):
+              errors.append(msg)
+
+          # Manifest at the repository root
+          manifest_path = root / "gemini-extension.json"
+          if not manifest_path.is_file():
+              sys.exit("gemini-extension.json must be at the repository root")
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+
+          name = manifest.get("name", "")
+          if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name):
+              err(f"manifest name {name!r} must be lowercase letters/numbers with dashes")
+          version = manifest.get("version", "")
+          if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+              err(f"manifest version {version!r} must be MAJOR.MINOR.PATCH")
+          if not manifest.get("description"):
+              err("manifest description is required")
+
+          # Context file exists
+          ctx = manifest.get("contextFileName", "GEMINI.md")
+          if not (root / ctx).is_file():
+              err(f"context file {ctx} is missing")
+
+          # MCP servers: https only, no inline credentials
+          for key, srv in manifest.get("mcpServers", {}).items():
+              url = srv.get("httpUrl") or srv.get("url") or ""
+              if not url.startswith("https://"):
+                  err(f"mcp server {key} must use https, got {url!r}")
+              blob = json.dumps(srv).lower()
+              if "authorization" in blob or "bearer" in blob or "api_key" in blob:
+                  err(f"mcp server {key} must not embed credentials")
+              if "trust" in srv:
+                  err(f"mcp server {key} must not set trust")
+
+          # Changelog matches manifest version
+          changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+          if f"## [{version}]" not in changelog:
+              err(f"CHANGELOG.md has no entry for {version}")
+
+          # Skills: directory name equals frontmatter name
+          def frontmatter(path):
+              text = path.read_text(encoding="utf-8")
+              m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+              if not m:
+                  err(f"{path} is missing YAML frontmatter")
+                  return {}
+              fm = {}
+              for line in m.group(1).splitlines():
+                  if re.match(r"^[A-Za-z_]+:", line):
+                      k, _, v = line.partition(":")
+                      fm[k.strip()] = v.strip()
+              return fm
+
+          skills = sorted((root / "skills").glob("*/SKILL.md"))
+          if not skills:
+              err("no skills found")
+          for sk in skills:
+              fm = frontmatter(sk)
+              if fm.get("name") != sk.parent.name:
+                  err(f"{sk}: name {fm.get('name')!r} must equal directory {sk.parent.name!r}")
+              if not fm.get("description"):
+                  err(f"{sk}: description is required")
+
+          # Agents: name matches file, tools limited to this server
+          for ag in sorted((root / "agents").glob("*.md")):
+              fm = frontmatter(ag)
+              if fm.get("name") != ag.stem:
+                  err(f"{ag}: name {fm.get('name')!r} must equal file name {ag.stem!r}")
+              text = ag.read_text(encoding="utf-8")
+              tools = re.findall(r"^\s+-\s+(\S+)\s*$", text.split("---")[1], re.M)
+              for t in tools:
+                  if not t.startswith("mcp_lawdiver_"):
+                      err(f"{ag}: tool {t!r} is outside mcp_lawdiver_*")
+
+          # Commands parse as TOML with prompt + description
+          for cmd in sorted((root / "commands").rglob("*.toml")):
+              data = tomllib.loads(cmd.read_text(encoding="utf-8"))
+              if not data.get("prompt") or not data.get("description"):
+                  err(f"{cmd}: prompt and description are required")
+
+          # No hooks, scripts, or secrets
+          if (root / "hooks").exists():
+              err("hooks/ must not exist in this extension")
+          secret = re.compile(r"ld_live_[A-Za-z0-9]|Bearer\s+[A-Za-z0-9._-]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY")
+          for path in root.rglob("*"):
+              if path.is_file() and ".git" not in path.parts:
+                  if secret.search(path.read_text(encoding="utf-8", errors="ignore")):
+                      err(f"possible secret in {path}")
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print("extension structure OK")
+          PY

@@ -1,0 +1,8 @@
+description = "Retrieve statute, regulation, or court-rule text with LawDiver"
+prompt = """
+Use the LawDiver tools to retrieve this authority.
+
+Authority: {{args}}
+
+Follow the lawdiver-retrieve-statute skill. Quote only the text the tool returns. If LawDiver does not hold the section, say so and give any official URL it returns instead of reconstructing the text.
+"""

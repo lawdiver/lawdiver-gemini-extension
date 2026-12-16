@@ -1,0 +1,8 @@
+description = "Research U.S. caselaw on an issue with LawDiver (include a jurisdiction)"
+prompt = """
+Use the LawDiver tools to research the following issue and report real authorities only.
+
+Request: {{args}}
+
+Follow the lawdiver-caselaw-research skill. If the request does not name a jurisdiction (state, federal circuit, SCOTUS, or all federal), ask me for one before searching. Read the opinion text before characterizing any holding, report good-law status exactly as the tools return it, and list the jurisdiction and queries you used.
+"""

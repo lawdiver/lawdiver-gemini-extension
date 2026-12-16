@@ -1,0 +1,8 @@
+description = "Verify citations and check good-law status with LawDiver"
+prompt = """
+Use the LawDiver tools to verify these citations and report good-law status.
+
+Citations: {{args}}
+
+Follow the lawdiver-check-citation skill. For each citation report match or no-match and any treatment (overruled, reversed, superseded, abrogated, or not adverse) exactly as returned. Do not substitute a similar citation for a no-match.
+"""

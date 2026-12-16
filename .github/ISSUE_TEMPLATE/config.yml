@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: LawDiver account or service problem
+    url: https://lawdiver.com/connectors
+    about: Account, billing, and service questions go to LawDiver support (support@lawdiver.com).
+  - name: Report a security vulnerability
+    url: https://github.com/lawdiver/lawdiver-gemini-extension/security/advisories/new
+    about: Use private vulnerability reporting, not a public issue.
