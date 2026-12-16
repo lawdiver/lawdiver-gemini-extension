@@ -10,6 +10,8 @@ This extension is configuration and Markdown only. It contains no executable cod
 gemini extensions install https://github.com/lawdiver/lawdiver-gemini-extension
 ```
 
+Full setup guide, prompts, and troubleshooting: https://lawdiver.com/connectors/connect-gemini-cli
+
 Restart Gemini CLI, then sign in:
 
 ```text
@@ -80,6 +82,7 @@ Report vulnerabilities as described in [SECURITY.md](./SECURITY.md).
 ## Support
 
 - Extension issues: https://github.com/lawdiver/lawdiver-gemini-extension/issues
+- Setup guide: https://lawdiver.com/connectors/connect-gemini-cli
 - Account and product: support@lawdiver.com, https://lawdiver.com/connectors
 
 ## Trademarks

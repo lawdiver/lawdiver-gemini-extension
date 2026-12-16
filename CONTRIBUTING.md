@@ -13,6 +13,7 @@ Thanks for helping improve the LawDiver extension for Gemini CLI.
 ## Test locally
 
 ```bash
+gemini extensions validate .
 gemini extensions link .
 ```
 

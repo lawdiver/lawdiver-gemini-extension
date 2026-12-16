@@ -1,11 +1,12 @@
 {
   "name": "lawdiver",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "U.S. caselaw research with LawDiver: jurisdiction-scoped case search, full opinion text, statutes and rules, citation verification, and good-law status.",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "lawdiver": {
-      "httpUrl": "https://lawdiver.com/mcp",
+      "url": "https://lawdiver.com/mcp",
+      "type": "http",
       "timeout": 600000
     }
   }
